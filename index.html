@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carta</title>
+  <meta name="description" content="Carta del bar" />
+  <style>
+    :root{
+      --bg:#0b0b0f; /* fondo oscuro tipo bar */
+      --card:#11131a;
+      --ring:rgba(255,255,255,.1);
+    }
+    html,body{
+      height:100%;
+    }
+    body{
+      margin:0; 
+      background:var(--bg);
+      color:#fff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .wrap{
+      width:100%;
+      max-width:1000px; /* ajusta según resolución de tu imagen */
+      padding: clamp(8px, 2vw, 20px);
+    }
+    .card{
+      background:var(--card);
+      border-radius:16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px var(--ring);
+      overflow:hidden;
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:8px;
+      padding:12px 14px;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), transparent);
+      border-bottom:1px solid var(--ring);
+    }
+    .topbar h1{font-size:16px; margin:0; font-weight:600; letter-spacing:.3px; opacity:.9}
+    .buttons{display:flex; gap:8px}
+    .btn{
+      appearance:none; border:1px solid var(--ring); background:#1a1d27; color:#fff;
+      border-radius:10px; padding:8px 12px; cursor:pointer; font-weight:600; font-size:14px;
+    }
+    .btn:active{transform:translateY(1px)}
+
+    .stage{
+      position:relative;
+      background:#0d0f15;
+    }
+    /* La imagen de la carta */
+    #menu{
+      display:block; width:100%; height:auto; line-height:0; user-select:none;
+      -webkit-user-drag:none; touch-action:pinch-zoom; /* deja hacer pinch zoom nativo */
+      background:#0d0f15;
+    }
+
+    /* Zoom con doble toque/click */
+    .zoomable{cursor: zoom-in;}
+    .zoomed{cursor: zoom-out;}
+    .zoomed img{transform:scale(2); transform-origin: var(--ox, 50%) var(--oy, 50%);}
+    .stage img{transition: transform .18s ease-in-out;}
+
+    /* Pie */
+    .footer{display:flex; justify-content:center; padding:10px; font-size:12px; opacity:.65}
+    .footer a{color:#9ecbff; text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <h1>Carta</h1>
+        <div class="buttons">
+          <button class="btn" id="fitBtn" title="Ajustar a pantalla">Ajustar</button>
+          <button class="btn" id="zoomBtn" title="Zoom 2x">Zoom</button>
+          <a class="btn" id="dlBtn" href="img/carta.jpg" download>Descargar</a>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <!-- ⚠️ Coloca tu imagen en /img/carta.jpg (misma ruta que este src) -->
+        <img id="menu" src="img/carta.jpg" alt="Carta del bar" loading="eager" decoding="async" />
+      </div>
+      <div class="footer">Pulsa en la imagen para ampliar. Pincha con dos dedos (pinch) para acercar/alejar.</div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const img = document.getElementById('menu');
+    const fitBtn = document.getElementById('fitBtn');
+    const zoomBtn = document.getElementById('zoomBtn');
+
+    let isZoomed = false;
+
+    function setOrigin(e){
+      const rect = img.getBoundingClientRect();
+      const ox = ((e.clientX - rect.left) / rect.width) * 100;
+      const oy = ((e.clientY - rect.top) / rect.height) * 100;
+      stage.style.setProperty('--ox', ox + '%');
+      stage.style.setProperty('--oy', oy + '%');
+    }
+
+    function toggleZoom(e){
+      if(e) setOrigin(e);
+      isZoomed = !isZoomed;
+      stage.classList.toggle('zoomed', isZoomed);
+      img.classList.toggle('zoomable', !isZoomed);
+    }
+
+    // Doble click / doble toque → zoom 2x
+    let lastTap = 0;
+    img.addEventListener('click', (e)=>{
+      const now = Date.now();
+      if(now - lastTap < 300){ toggleZoom(e); }
+      lastTap = now;
+    });
+
+    zoomBtn.addEventListener('click', toggleZoom);
+
+    // Ajustar (quitar zoom)
+    fitBtn.addEventListener('click', ()=>{
+      isZoomed = false; stage.classList.remove('zoomed'); img.classList.add('zoomable');
+      stage.scrollTo({top:0,left:0,behavior:'smooth'});
+    });
+
+    // Mejor carga en móviles
+    if('loading' in HTMLImageElement.prototype === false){
+      const l = new Image(); l.src = img.src; l.onload = ()=>{ img.src = l.src };
+    }
+  </script>
+</body>
+</html>
